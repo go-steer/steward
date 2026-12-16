@@ -1,6 +1,6 @@
 module github.com/go-steer/steward
 
-go 1.26.10
+go 1.26.12
 
 require (
 	github.com/go-steer/purser v0.3.0
