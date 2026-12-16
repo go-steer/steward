@@ -8,7 +8,11 @@ exported API" in [`CONTRIBUTING.md`](./CONTRIBUTING.md)).
 
 ## [Unreleased]
 
-*Nothing yet.*
+### Security
+
+- Go 1.26.12 for six `net/http` and `mime/multipart` vulnerabilities
+  govulncheck found reachable on `main` (GO-2026-6859, GO-2026-7037,
+  GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052; #29).
 
 ## [0.4.0] - 2026-11-01
 
