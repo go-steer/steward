@@ -12,51 +12,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# review-gate: PRs that touch Go code must carry an "Adversarial
-# review" section in their body — the record that the skeptic pass
-# from AGENTS.md "How we develop" actually ran (findings fixed/pinned;
-# for bug fixes, the regression test verified to FAIL on pre-fix
-# code). Docs-only PRs are exempt. This is the tool-agnostic backstop
-# behind the opt-in dev/claude/settings-review-gate.json PreToolUse
-# hook: it catches PRs from any client, and edits that strip the
-# section re-fail on the `edited` trigger. Ported from core-agent.
+# review-gate: a pull request that changes code must carry the author's
+# adversarial review in its description, under a "## Adversarial review"
+# heading: the risks checked, what was found, and what was done about each;
+# for a fix: pull request, that its regression test fails without the fix.
+# The check is the shared workflow in go-steer/.github, pinned by SHA; its
+# header documents the rules.
 name: review-gate
 
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-permissions:
-  contents: read
-  pull-requests: read
+permissions: {}
 
 jobs:
   review-gate:
-    # Bot exemption: automated bots (e.g. dependency PRs) that touch Go
-    # code would otherwise sit at "Expected" forever once review-gate is
-    # a required check. A skipped job satisfies branch protection, so
-    # bot PRs merge normally.
-    if: github.event.pull_request.user.login != 'github-actions[bot]'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require adversarial-review section on Go-touching PRs
-        env:
-          # Body via env, never interpolated into the script — PR
-          # bodies are attacker-controlled on public repos.
-          PR_BODY: ${{ github.event.pull_request.body }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
-          if ! grep -qE '\.go$' <<<"$files"; then
-            echo "No Go changes — review gate not required."
-            exit 0
-          fi
-          if grep -qi 'adversarial review' <<<"${PR_BODY:-}"; then
-            echo "Adversarial-review section present."
-            exit 0
-          fi
-          echo '::error::This PR touches Go code but its body has no "Adversarial review" section. Run the skeptic pass per AGENTS.md "How we develop" (fix/pin findings; for bug fixes verify the regression test FAILS on pre-fix code) and record the outcome in the PR body.'
-          exit 1
+    permissions:
+      pull-requests: read
+    uses: go-steer/.github/.github/workflows/review-gate.yml@bf0be9faf6b54cd47ac72b979dec2b7dbba4a492 # main

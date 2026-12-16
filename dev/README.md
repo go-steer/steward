@@ -91,7 +91,7 @@ runs in that separate job. The step list itself stays in one place —
 Branch protection on `main` requires:
 
 - `ci`
-- `review-gate`
+- `review-gate / adversarial review`
 - `agent-attribution`
 
 ## agent-attribution
@@ -106,11 +106,18 @@ commits not yet on `origin/main`. Ported from supercargo.
 
 ## review-gate
 
-`.github/workflows/review-gate.yml` fails any PR that touches `.go` files
-whose body has no "Adversarial review" section. It is the tool-agnostic
-backstop behind the convention in [`AGENTS.md`](../AGENTS.md) "How we develop";
+`.github/workflows/review-gate.yml` calls the shared review-gate workflow in
+[go-steer/.github](https://github.com/go-steer/.github/blob/main/.github/workflows/review-gate.yml),
+pinned by SHA. A PR that touches code (`.go` files) fails unless its body
+has a `## Adversarial review` section (or an `Adversarial review:` paragraph)
+of at least 80 non-whitespace characters, outside code fences and HTML
+comments; a `fix:` PR must also record that its regression test fails
+without the fix. The check reports as `review-gate / adversarial review`.
+It is the tool-agnostic backstop behind the convention in
+[`AGENTS.md`](../AGENTS.md) "How we develop";
 `dev/claude/settings-review-gate.json` is an opt-in local hook that catches the
-same thing before CI ever sees it. Docs-only and bot PRs are exempt.
+same thing before CI ever sees it. PRs that touch no code are exempt, and so
+are PRs whose every commit is by a bot on the workflow's exempt list.
 
 ## License headers
 
